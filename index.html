@@ -78,6 +78,10 @@ a.btn-round.discord{position:fixed; right:max(20px,env(safe-area-inset-right,0px
 .foot{animation:rise .7s cubic-bezier(.22,1,.36,1) .9s backwards}
 a.btn-round.discord{animation:pop .8s cubic-bezier(.34,1.4,.64,1) 1s backwards}
 @media (prefers-reduced-motion:reduce){.avatar,.wordmark,.bio,.social,.links .link,.foot,a.btn-round.discord{animation:none!important}}
+.link,.btn-round{-webkit-tap-highlight-color:transparent}
+.link.is-touch,.btn-round.is-touch{transform:translateY(-3px) scale(1.035); filter:brightness(1.1); box-shadow:inset 0 0 14px 2px rgba(255,255,255,.2), inset 0 2px 3px -1px rgba(255,255,255,.45), inset 0 -2px 3px -1px rgba(255,255,255,.3), 0 18px 28px -6px rgba(3,25,90,.55), 0 2px 4px rgba(3,25,90,.25)}
+.link.is-touch::after,.btn-round.is-touch::after{opacity:1}
+@media (prefers-reduced-motion:reduce){.link.is-touch,.btn-round.is-touch{transform:none}}
 .profile{text-align:center; margin-top:34px}
 .avatar{width:96px; height:96px; border-radius:50%; background:#aeb3ad; margin:0 auto; overflow:hidden; display:block; border:3px solid rgba(255,255,255,.9)}
 h1{text-shadow:0 1px 8px rgba(0,25,70,.5);font-size:24px; margin:18px 0 14px; font-weight:800; letter-spacing:-.01em}
@@ -152,6 +156,30 @@ h1{text-shadow:0 1px 8px rgba(0,25,70,.5);font-size:24px; margin:18px 0 14px; fo
 (function(){
   var t=document.getElementById('toast'),timer;
   function show(m){t.textContent=m;t.classList.add('show');clearTimeout(timer);timer=setTimeout(function(){t.classList.remove('show')},1800)}
+    var touchEl=null;
+  function setTouch(el,x,y){
+    if(el!==touchEl){
+      if(touchEl) touchEl.classList.remove('is-touch');
+      if(el){ try{ if(navigator.vibrate) navigator.vibrate(6) }catch(e){} }
+      touchEl=el;
+    }
+    if(el){
+      var r=el.getBoundingClientRect();
+      el.style.setProperty('--mx',(x-r.left)+'px');
+      el.style.setProperty('--my',(y-r.top)+'px');
+      el.classList.add('is-touch');
+    }
+  }
+  function onTouch(e){
+    var t=e.touches&&e.touches[0]; if(!t) return;
+    var el=document.elementFromPoint(t.clientX,t.clientY);
+    el=(el&&el.closest)?el.closest('.link,.btn-round'):null;
+    setTouch(el,t.clientX,t.clientY);
+  }
+  document.addEventListener('touchstart',onTouch,{passive:true});
+  document.addEventListener('touchmove',onTouch,{passive:true});
+  document.addEventListener('touchend',function(){setTouch(null)},{passive:true});
+  document.addEventListener('touchcancel',function(){setTouch(null)},{passive:true});
   document.querySelectorAll('.link,.subscribe,.btn-round').forEach(function(el){
     el.addEventListener('pointermove',function(e){
       var r=el.getBoundingClientRect();
